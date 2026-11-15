@@ -50,12 +50,12 @@ For anything that needs relative paths / CORS to behave like production (e.g.
 testing the EPK's video/image loading), serve the directory on the project's
 reserved local port:
 ```
-cd ~/projetos/morningstorm && python3 -m http.server 3314
-# http://localhost:3314/       -> index.html
-# http://localhost:3314/epk/   -> epk/index.html
+cd ~/projetos/morningstorm && python3 -m http.server 3332
+# http://localhost:3332/       -> index.html
+# http://localhost:3332/epk/   -> epk/index.html
 ```
-<!-- CONFIRMAR COM PAULO: porta 3314 e o comando python3 -m http.server são inferidos
-das permissões salvas em .claude/settings.local.json (curls para localhost:3314);
+<!-- CONFIRMAR COM PAULO: porta 3332 e o comando python3 -m http.server são inferidos
+das permissões salvas em .claude/settings.local.json (curls para localhost:3332);
 não há package.json nem script registrado que confirme esse é o método oficial. -->
 
 ## Deploy
