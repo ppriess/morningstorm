@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Guidance for Codex when working in this repo. Global rules already apply and are
-NOT repeated here — see `~/.Codex/AGENTS.md` and `~/projetos/AGENTS.md` (Doppler,
+Guidance for coding agents (Claude Code, Codex, etc.) when working in this repo. Global rules already apply and are
+NOT repeated here — see `~/.claude/CLAUDE.md` / `~/.Codex/AGENTS.md` and `~/projetos/CLAUDE.md` / `~/projetos/AGENTS.md` (Doppler,
 Hetzner/VPS rules, dev-port allocation, forbidden Syne font, PT-BR writing style).
 None of the VPS/Docker/Doppler rules apply to this project — it deploys to Vercel.
 
@@ -21,6 +21,10 @@ None of the VPS/Docker/Doppler rules apply to this project — it deploys to Ver
   without asking first.** These are raw asset dumps and are untracked (not in git,
   see `.gitignore`/`.vercelignore`) — deleting them is unrecoverable, there is no
   backup copy in version control.
+- **Never hand-edit `epk/gigs.json` or `epk/gigs/` as the source of truth.** They are
+  generated: the Circuit Mapper admin (`~/projetos/cult-circuit`, tab "Shows MS")
+  commits them into this repo via the GitHub API. Editing them here works until the
+  next publish, which overwrites `gigs.json` wholesale. Change shows in the admin.
 - **`index.html` and `epk/index.html` use two different, unrelated design systems.**
   `index.html`'s tokens are `--ink/--glow/--rust/...`; the EPK's are
   `--bg/--panel/--amber/--hot/...`. Don't assume a token from one exists in the other.
@@ -39,19 +43,19 @@ repo root are untracked working copies.
 
 Open the file directly in a browser — no server needed for normal editing:
 ```
-xdg-open /home/paulo/projetos/morningstorm/index.html
-xdg-open /home/paulo/projetos/morningstorm/epk/index.html
+xdg-open ~/projetos/morningstorm/index.html
+xdg-open ~/projetos/morningstorm/epk/index.html
 ```
 For anything that needs relative paths / CORS to behave like production (e.g.
 testing the EPK's video/image loading), serve the directory on the project's
 reserved local port:
 ```
-cd /home/paulo/projetos/morningstorm && python3 -m http.server 3314
+cd ~/projetos/morningstorm && python3 -m http.server 3314
 # http://localhost:3314/       -> index.html
 # http://localhost:3314/epk/   -> epk/index.html
 ```
 <!-- CONFIRMAR COM PAULO: porta 3314 e o comando python3 -m http.server são inferidos
-das permissões salvas em .Codex/settings.local.json (curls para localhost:3314);
+das permissões salvas em .claude/settings.local.json (curls para localhost:3314);
 não há package.json nem script registrado que confirme esse é o método oficial. -->
 
 ## Deploy
@@ -132,6 +136,8 @@ links "Choose"/"Join" — plataforma de crowdfunding, Pix direto, outro? -->
 
 - `index.html` — main crowdfunding page (HTML+CSS+JS, single file).
 - `epk/index.html` — Electronic Press Kit, separate bilingual page, own design system.
+- `epk/gigs.json` — show list rendered into the `#live` section (generated, see below).
+- `epk/gigs/` — gig posters referenced by `gigs.json` (generated; git-tracked and deployed).
 - `epk/hero.mp4`, `epk/van.png`, `epk/logo-transp-white.png`, `epk/covers/*.jpg` —
   media referenced by the EPK page (all git-tracked).
 - `Mars_and_Venus_colliding.gif` — hero background image for `index.html` (the only
@@ -146,12 +152,44 @@ links "Choose"/"Join" — plataforma de crowdfunding, Pix direto, outro? -->
 ## Boundaries
 
 - This project has no VPS/Docker footprint — don't apply the Hetzner/Doppler rules
-  from the global AGENTS.md files here, they're for other projects on that host.
+  from the global CLAUDE.md / AGENTS.md files here, they're for other projects on that host.
 - Don't touch Vercel domain/DNS settings or the `morningstorm.com.br` domain config
   without explicit instruction — this is a live public site.
 - Don't rename/move `index.html` or `epk/index.html` — both are live, deployed URLs.
 
+## Shows section (`#live`) — how it is updated
 
-## Classificação (vitrine)
+The `#live` section of `epk/index.html` is **not hand-edited**. It renders from
+`epk/gigs.json` at page load (`loadGigs()` in the inline script).
 
-categoria: cliente
+**Flow:** Paulo drops a gig poster into the Circuit Mapper admin
+(https://circuit.morningstorm.com.br, tab "Shows MS") -> Claude vision reads date,
+city, venue and line-up -> Paulo reviews and corrects the form -> "Publicar no site"
+commits `epk/gigs.json` + `epk/gigs/*` into this repo via the GitHub API -> Vercel
+auto-deploys. See `~/projetos/cult-circuit/CLAUDE.md` for the admin side.
+
+Layout rules encoded in the renderer:
+- Exactly one gig may be `pinned` — it renders as the wide `.gig-pin` destaque card
+  at the top, bordered in `--hot` (same orange as the hero `.stamp`; do not
+  introduce a new accent colour for this section).
+- The destaque is a manual choice, **not** derived from the date: RODOX stays
+  featured after 29 Oct 2026 as a credential. Only the admin's pin flag moves it.
+- Remaining gigs split into "Upcoming" (date >= today, soonest first) and
+  "Past events" (date < today or no date, most recent first).
+- Past posters are capped at 210px (`.gigs` track max) so they stay visually
+  subordinate to the 290px destaque poster. Removing that cap inverts the
+  hierarchy — it already happened once during the build.
+
+**Static fallback.** The markup inside `#gigs-root` in `epk/index.html` is a
+hand-written copy of the current shows. It is what a visitor sees if `gigs.json`
+fails to load; `loadGigs()` replaces `#gigs-root` wholesale on success. It is a
+safety net, not the source of truth — refresh it by hand only if the featured show
+changes and you want the fallback to match.
+
+**Every generated text node carries both `data-en` and `data-pt`** (see `gigEl()`),
+because `setLang()` overwrites `innerHTML` of everything matching `[data-en]`. A
+node with only one of the two disappears when the visitor switches language.
+
+**Known limitation:** publishing never deletes posters from `epk/gigs/`. A gig removed
+in the admin drops out of `gigs.json` (so it leaves the page), but its image file
+stays in the repo. Harmless; prune by hand if it ever matters.
