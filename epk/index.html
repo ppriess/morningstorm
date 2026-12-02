@@ -72,6 +72,8 @@ p+p{margin-top:14px}
 .callout .cover{width:200px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;
   border:1px solid var(--line);flex-shrink:0}
 .callout .body{flex:1;min-width:240px}
+.callout .vid{flex:0 0 280px;max-width:100%}
+.callout .vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;border:1px solid var(--line)}
 .callout .t{font-family:var(--display);font-size:26px;text-transform:uppercase;letter-spacing:.03em;color:var(--amber)}
 
 /* ---- lineup ---- */
@@ -126,6 +128,10 @@ p+p{margin-top:14px}
 .gig-photos{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
 .gig-photos::-webkit-scrollbar{display:none}
 .gig-photos button{flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in}
+.play{position:relative;padding:0;border:0;background:none;cursor:pointer}
+.play::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff;
+  text-shadow:0 0 14px rgba(0,0,0,.8);background:rgba(0,0,0,.25);border-radius:4px}
+#lb iframe{position:absolute;inset:0;margin:auto;border:0;width:min(92vw,calc(86vh*16/9));aspect-ratio:16/9;background:#000}
 .gig-photos img{height:150px;width:auto;border-radius:4px}
 .gig-btn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
   border:1px solid var(--line);background:rgba(10,10,10,.82);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
@@ -349,6 +355,7 @@ header .wrap{position:relative;z-index:2}
           data-pt="Single e clipe de trabalho do novo EP, lançados em 1º de setembro de 2026. O EP está em pré-produção — o disco que a Morning Storm leva para a Europa no início de 2027.">
           Lead single and video from the new EP, out now.</p>
       </div>
+      <button type="button" class="vid play" data-video="GlJelKcHB4Y" aria-label="Play video"><img src="covers/mars-and-venus-video.webp" alt="Mars and Venus — video" loading="lazy"></button>
     </div>
   </div>
 </section>
@@ -536,9 +543,35 @@ const GIG_PHOTOS = { mtf1mae4beae9: [3561,3563,3584,3593,3594,3617,3619,3625,362
 
 // Setas da faixa + lightbox (delegação: o card é recriado por loadGigs()).
 let lb, lbList = [], lbI = 0;
+function lbEnsure() {
+  if (lb) return;
+  lb = document.createElement('dialog');
+  lb.id = 'lb';
+  lb.innerHTML = '<img alt=""><iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen hidden></iframe>'
+    + '<button class="gig-btn prev" type="button" aria-label="Previous">‹</button>'
+    + '<button class="gig-btn next" type="button" aria-label="Next">›</button>'
+    + '<button class="gig-btn x" type="button" aria-label="Close">×</button>';
+  lb.addEventListener('click', ev => {
+    if (ev.target.classList.contains('prev')) lbShow(lbI - 1);
+    else if (ev.target.classList.contains('next')) lbShow(lbI + 1);
+    else if (ev.target.tagName !== 'IMG' && ev.target.tagName !== 'IFRAME') lb.close(); // x ou clique no fundo
+  });
+  lb.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft') lbShow(lbI - 1);
+    if (ev.key === 'ArrowRight') lbShow(lbI + 1);
+  });
+  lb.addEventListener('close', () => lb.querySelector('iframe').src = 'about:blank'); // para o áudio
+  document.body.appendChild(lb);
+}
 function lbShow(i) {
+  if (!lbList.length) return;
   lbI = (i + lbList.length) % lbList.length;
-  lb.querySelector('img').src = lbList[lbI];
+  lb.querySelector('iframe').hidden = true;
+  lb.querySelector('iframe').src = 'about:blank';
+  lb.querySelectorAll('.prev,.next').forEach(b => b.hidden = false);
+  const img = lb.querySelector('img');
+  img.hidden = false;
+  img.src = lbList[lbI];
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest('.gig-strip .gig-btn');
@@ -547,29 +580,21 @@ document.addEventListener('click', e => {
     row.scrollBy({ left: (btn.classList.contains('next') ? 1 : -1) * row.clientWidth * .8 });
     return;
   }
-  const th = e.target.closest('.gig-photos button');
-  if (th) {
+  const th = e.target.closest('.gig-photos button, [data-video]');
+  if (!th) return;
+  lbEnsure();
+  if (th.dataset.video) {
+    lbList = [];
+    lb.querySelector('img').hidden = true;
+    lb.querySelectorAll('.prev,.next').forEach(b => b.hidden = true);
+    const f = lb.querySelector('iframe');
+    f.hidden = false;
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(th.dataset.video)}?autoplay=1&rel=0`;
+  } else {
     lbList = GIG_PHOTOS[th.dataset.gig];
-    if (!lb) {
-      lb = document.createElement('dialog');
-      lb.id = 'lb';
-      lb.innerHTML = '<img alt=""><button class="gig-btn prev" type="button" aria-label="Previous">‹</button>'
-        + '<button class="gig-btn next" type="button" aria-label="Next">›</button>'
-        + '<button class="gig-btn x" type="button" aria-label="Close">×</button>';
-      lb.addEventListener('click', ev => {
-        if (ev.target.classList.contains('prev')) lbShow(lbI - 1);
-        else if (ev.target.classList.contains('next')) lbShow(lbI + 1);
-        else if (ev.target.tagName !== 'IMG') lb.close(); // x ou clique no fundo
-      });
-      lb.addEventListener('keydown', ev => {
-        if (ev.key === 'ArrowLeft') lbShow(lbI - 1);
-        if (ev.key === 'ArrowRight') lbShow(lbI + 1);
-      });
-      document.body.appendChild(lb);
-    }
     lbShow(+th.dataset.i);
-    lb.showModal();
   }
+  lb.showModal();
 });
 
 function gigPinCard(g) {
