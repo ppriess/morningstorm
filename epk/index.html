@@ -45,7 +45,6 @@ h1 span{color:var(--amber)}
 /* ---- seções ---- */
 section{padding:54px 0;border-bottom:1px solid var(--line)}
 h2{font-family:var(--display);font-size:30px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
 p{max-width:64ch;color:var(--ink)}
 p+p{margin-top:14px}
 .muted{color:var(--muted)}
@@ -107,10 +106,10 @@ p+p{margin-top:14px}
 /* ---- show em destaque (alfinetado no admin) ----
    --hot é o laranja do carimbo do hero; usar o mesmo aqui amarra o destaque à
    assinatura da página em vez de introduzir uma cor nova só para esta seção. */
-.gig-pin{display:grid;grid-template-columns:minmax(0,290px) 1fr;gap:28px;align-items:center;
+.gig-pin{display:grid;grid-template-columns:minmax(0,290px) 1fr;gap:28px;grid-template-rows:1fr auto;align-items:start;
   border:2px solid var(--hot);border-radius:10px;background:var(--panel);padding:24px;margin-top:22px}
 .gig-pin img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
-.gig-pin .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.22em;
+.gig-pin .tag{display:block;width:fit-content;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.22em;
   text-transform:uppercase;color:var(--hot);border:1px solid var(--hot);border-radius:3px;padding:3px 11px;margin-bottom:14px}
 .gig-pin h3{font-family:var(--display);font-size:clamp(26px,4.2vw,40px);line-height:1.04;letter-spacing:.02em;
   text-transform:uppercase;color:var(--ink);margin-bottom:9px}
@@ -121,7 +120,24 @@ p+p{margin-top:14px}
   text-transform:uppercase;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:9px 18px;
   color:var(--ink);transition:border-color .15s}
 .gig-pin .tix:hover{border-color:var(--amber);color:var(--amber)}
-@media(max-width:720px){.gig-pin{grid-template-columns:1fr;padding:16px;gap:18px}}
+.gig-pin>img{grid-column:1;grid-row:1/3}
+.gig-pin>div{grid-column:2}
+.gig-strip{grid-row:2;align-self:end;position:relative;min-width:0}
+.gig-photos{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}
+.gig-photos::-webkit-scrollbar{display:none}
+.gig-photos button{flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in}
+.gig-photos img{height:150px;width:auto;border-radius:4px}
+.gig-btn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(10,10,10,.82);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.gig-btn:hover{border-color:var(--amber);color:var(--amber)}
+.gig-strip .gig-btn.prev{left:8px}.gig-strip .gig-btn.next{right:8px}
+#lb{border:0;background:transparent;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+#lb::backdrop{background:rgba(0,0,0,.92)}
+#lb img{position:absolute;inset:0;margin:auto;max-width:92vw;max-height:92vh;object-fit:contain}
+#lb .gig-btn{position:fixed}
+#lb .prev{left:16px}#lb .next{right:16px}#lb .x{top:24px;right:16px;transform:none}
+@media(max-width:720px){.gig-pin{grid-template-columns:1fr;grid-template-rows:none;padding:16px;gap:18px}
+  .gig-pin>img,.gig-pin>div{grid-column:auto;grid-row:auto}}
 
 /* ---- divisor "Eventos passados" ---- */
 .gig-sub{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
@@ -282,7 +298,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="video">
   <div class="wrap">
-    <div class="eyebrow" data-en="Watch" data-pt="Assista">Watch</div>
     <h2 data-en="Fans Favorite" data-pt="Favorita dos Fãs">Fans Favorite</h2>
     <div class="video" style="margin-top:18px">
       <iframe src="https://www.youtube-nocookie.com/embed/YGgUEh_j6aE" title="Morning Storm — live" allowfullscreen loading="lazy"></iframe>
@@ -294,7 +309,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="bio">
   <div class="wrap">
-    <div class="eyebrow" data-en="Press release" data-pt="Release">Press release</div>
     <h2 data-en="The Band" data-pt="A Banda">The Band</h2>
     <div class="bio-grid">
       <img class="bandphoto" src="morning-storm-band.png" alt="Morning Storm — band photo">
@@ -305,8 +319,8 @@ header .wrap{position:relative;z-index:2}
     <p data-en="Morning Storm drinks straight from the moment genres started bleeding into each other in the 1990s: stoner / sludge at its core, with a healthy dose of grunge and alt metal, swinging between introspective passages and explosive bursts, with some thrash and hardcore also running through its bloodstream. The lyrics range from the psychological and introspective (<em>“Dark Side”</em>, <em>“Masks”</em>) to sharp social commentary (<em>“Fight for Your Life”</em>, <em>“Ghost Town”</em>, the latter written about life on the streets), and keep expanding into new territory."
        data-pt="Morning Storm bebe direto da época em que os gêneros começaram a se misturar nos anos 1990: stoner / sludge na essência, com uma boa dose de grunge e alt metal, alternando entre passagens introspectivas e explosões de peso, com thrash e hardcore também correndo nas veias. As letras vão do psicológico e introspectivo (<em>“Dark Side”</em>, <em>“Masks”</em>) à crítica social afiada (<em>“Fight for Your Life”</em>, <em>“Ghost Town”</em>, a última escrita sobre a população em situação de rua), e seguem abrindo novos caminhos.">
       That history shapes the sound.</p>
-    <p data-en="After the 2021 EP <em>Dark Side</em> and a steady run of singles and live work, 2026 is the band's biggest year yet. A new EP is in pre-production, and its lead single and video <em>“Mars and Venus”</em> are already out. In October, Morning Storm opens for RODOX, the new band of Rodolfo Abrantes (ex-Raimundos), one of the defining voices of Brazilian rock. In early 2027, Morning Storm crosses the Atlantic for its first European tour. Routing is underway and dates are still open for booking."
-       data-pt="Depois do EP <em>Dark Side</em> (2021) e de uma sequência constante de singles e shows, 2026 é o maior ano da história da banda. Um novo EP está em pré-produção, e o single e clipe <em>“Mars and Venus”</em> já estão no ar. Em outubro, a Morning Storm abre para o RODOX, a nova banda de Rodolfo Abrantes. E no início de 2027, a banda cruza o Atlântico para sua primeira turnê europeia. O roteiro está em construção e há datas em aberto.">
+    <p data-en="After the 2021 EP <em>Dark Side</em> and a steady run of singles and live work, 2026 is the band's biggest year yet. A new EP is in pre-production, and its lead single and video <em>“Mars and Venus”</em> are already out. In October, Morning Storm opens for RODOX, the band of Rodolfo Abrantes (ex-Raimundos), one of the defining voices of Brazilian rock. In early 2027, Morning Storm crosses the Atlantic for its first European tour. Routing is underway and dates are still open for booking."
+       data-pt="Depois do EP <em>Dark Side</em> (2021) e de uma sequência constante de singles e shows, 2026 é o maior ano da história da banda. Um novo EP está em pré-produção, e o single e clipe <em>“Mars and Venus”</em> já estão no ar. Em outubro, a Morning Storm abre para o RODOX, a banda de Rodolfo Abrantes. E no início de 2027, a banda cruza o Atlântico para sua primeira turnê europeia. O roteiro está em construção e há datas em aberto.">
       After the 2021 EP <em>Dark Side</em>…</p>
       </div>
     </div>
@@ -321,7 +335,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="ep">
   <div class="wrap">
-    <div class="eyebrow" data-en="New music" data-pt="Música nova">New music</div>
     <h2 data-en="Out Now" data-pt="Já Saiu">Out Now</h2>
     <div class="callout">
       <img class="cover" src="covers/mars-and-venus.png" alt="Mars and Venus — single cover art">
@@ -342,7 +355,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="discography">
   <div class="wrap">
-    <div class="eyebrow" data-en="Listen" data-pt="Ouça">Listen</div>
     <h2 data-en="Discography" data-pt="Discografia">Discography</h2>
     <div class="disco">
       <a class="rel" href="https://open.spotify.com/artist/00cH3oVJcHmZCkj8xq1Cs2" target="_blank" rel="noopener">
@@ -363,7 +375,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="live">
   <div class="wrap">
-    <div class="eyebrow" data-en="On stage" data-pt="No palco">On stage</div>
     <h2 data-en="Shows" data-pt="Shows">Shows</h2>
 
     <!-- Conteúdo gerado a partir de gigs.json pelo admin do Circuit Mapper.
@@ -378,8 +389,8 @@ header .wrap{position:relative;z-index:2}
           <h3>RODOX — Originals Tour</h3>
           <div class="meta" data-en="Oct 29, 2026 · Rivage · Blumenau/SC"
             data-pt="29 out 2026 · Rivage · Blumenau/SC">Oct 29, 2026 · Rivage · Blumenau/SC</div>
-          <p data-en="Opening for <b>RODOX</b>, the new band of Rodolfo Abrantes (ex-Raimundos) and Fernando Scherer (Worst, Pavilhão 9) — one of the leading acts in Brazil's current hardcore/metal scene."
-            data-pt="Abrindo para o <b>RODOX</b>, a nova banda de Rodolfo Abrantes (ex-Raimundos) e Fernando Scherer (Worst, Pavilhão 9) — um dos principais nomes da cena hardcore/metal brasileira atual.">Opening for <b>RODOX</b>, the new band of Rodolfo Abrantes (ex-Raimundos) and Fernando Scherer (Worst, Pavilhão 9) — one of the leading acts in Brazil's current hardcore/metal scene.</p>
+          <p data-en="Opening for <b>RODOX</b>, the band of Rodolfo Abrantes (ex-Raimundos) and Fernando Scherer (Worst, Pavilhão 9) — one of the leading acts in Brazil's current hardcore/metal scene."
+            data-pt="Abrindo para o <b>RODOX</b>, a banda de Rodolfo Abrantes (ex-Raimundos) e Fernando Scherer (Worst, Pavilhão 9) — um dos principais nomes da cena hardcore/metal brasileira atual.">Opening for <b>RODOX</b>, the band of Rodolfo Abrantes (ex-Raimundos) and Fernando Scherer (Worst, Pavilhão 9) — one of the leading acts in Brazil's current hardcore/metal scene.</p>
         </div>
       </div>
       <div class="gig-sub" data-en="Past events" data-pt="Eventos passados">Past events</div>
@@ -404,7 +415,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="lineup">
   <div class="wrap">
-    <div class="eyebrow" data-en="Three-piece" data-pt="Power trio">Three-piece</div>
     <h2 data-en="Lineup" data-pt="Formação">Lineup</h2>
     <div class="lineup">
       <div class="member"><div class="n">Rian Rau</div><div class="r" data-en="Vocals · Guitar" data-pt="Vocal · Guitarra">Vocals · Guitar</div></div>
@@ -416,7 +426,6 @@ header .wrap{position:relative;z-index:2}
 
 <section id="photos">
   <div class="wrap">
-    <div class="eyebrow" data-en="Photos &amp; logos" data-pt="Fotos &amp; logos">Photos &amp; logos</div>
     <h2 data-en="Official promotional images" data-pt="Imagens oficiais de divulgação">Official promotional images</h2>
     <!-- FOTOS: troque cada div.ph por <img src="fotos/nome.jpg" alt="Morning Storm — descrição"> -->
     <div class="photos">
@@ -435,8 +444,6 @@ header .wrap{position:relative;z-index:2}
 
 <div class="booking">
   <div class="wrap">
-    <div class="eyebrow" data-en="European Tour · Early 2027 · Dates Open"
-      data-pt="Turnê Europeia · Início de 2027 · Datas em Aberto">European Tour · Early 2027 · Dates Open</div>
     <h2 style="margin-bottom:18px">Booking</h2>
     <div class="contact">
       <a href="mailto:morningstorm.band@gmail.com">morningstorm.band@gmail.com</a>
@@ -522,6 +529,49 @@ function gigEl(tag, cls, en, pt) {
   return `<${tag}${cls ? ` class="${cls}"` : ''} data-en="${gAttr(en)}" data-pt="${gAttr(pt)}">${msLang === 'pt' ? pt : en}</${tag}>`;
 }
 
+// Fotos do show em destaque (RODOX, 29 out 2026), por id do gig. Vive aqui e não no
+// gigs.json porque o admin sobrescreve o JSON inteiro a cada publicação.
+const GIG_PHOTOS = { mtf1mae4beae9: [3561,3563,3584,3593,3594,3617,3619,3625,3629,3636,3639,3642,3644,3647,3657,3673,3812,3839,3843]
+  .map(n => `media/photos/2026/rodox/macanudo_fotografias-${n}.webp`) };
+
+// Setas da faixa + lightbox (delegação: o card é recriado por loadGigs()).
+let lb, lbList = [], lbI = 0;
+function lbShow(i) {
+  lbI = (i + lbList.length) % lbList.length;
+  lb.querySelector('img').src = lbList[lbI];
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.gig-strip .gig-btn');
+  if (btn) {
+    const row = btn.parentNode.querySelector('.gig-photos');
+    row.scrollBy({ left: (btn.classList.contains('next') ? 1 : -1) * row.clientWidth * .8 });
+    return;
+  }
+  const th = e.target.closest('.gig-photos button');
+  if (th) {
+    lbList = GIG_PHOTOS[th.dataset.gig];
+    if (!lb) {
+      lb = document.createElement('dialog');
+      lb.id = 'lb';
+      lb.innerHTML = '<img alt=""><button class="gig-btn prev" type="button" aria-label="Previous">‹</button>'
+        + '<button class="gig-btn next" type="button" aria-label="Next">›</button>'
+        + '<button class="gig-btn x" type="button" aria-label="Close">×</button>';
+      lb.addEventListener('click', ev => {
+        if (ev.target.classList.contains('prev')) lbShow(lbI - 1);
+        else if (ev.target.classList.contains('next')) lbShow(lbI + 1);
+        else if (ev.target.tagName !== 'IMG') lb.close(); // x ou clique no fundo
+      });
+      lb.addEventListener('keydown', ev => {
+        if (ev.key === 'ArrowLeft') lbShow(lbI - 1);
+        if (ev.key === 'ArrowRight') lbShow(lbI + 1);
+      });
+      document.body.appendChild(lb);
+    }
+    lbShow(+th.dataset.i);
+    lb.showModal();
+  }
+});
+
 function gigPinCard(g) {
   const meta = l => [gigDate(g.date, l), gigPlace(g)].filter(Boolean).join(' · ');
   const noteEn = g.note && g.note.en ? g.note.en : gigWith(g, 'en');
@@ -537,6 +587,12 @@ function gigPinCard(g) {
       ${g.ticketUrl ? `<a class="tix" href="${gEsc(g.ticketUrl)}" target="_blank" rel="noopener"
         data-en="Tickets" data-pt="Ingressos">${msLang === 'pt' ? 'Ingressos' : 'Tickets'}</a>` : ''}
     </div>
+    ${(GIG_PHOTOS[g.id] || []).length ? `<div class="gig-strip">
+      <button class="gig-btn prev" type="button" aria-label="Previous">‹</button>
+      <div class="gig-photos">${GIG_PHOTOS[g.id].map((u, i) =>
+        `<button type="button" data-i="${i}" data-gig="${gEsc(g.id)}"><img src="${u}" alt="Morning Storm — ${gEsc(alt)}" loading="lazy"></button>`).join('')}</div>
+      <button class="gig-btn next" type="button" aria-label="Next">›</button>
+    </div>` : ''}
   </div>`;
 }
 
